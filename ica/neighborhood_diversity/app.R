@@ -8,6 +8,10 @@
 #
 
 library(shiny)
+library(tidyverse)
+data_by_dist <- read_rds("Data/diverse_data_by_dist.rds")
+data_by_year <- read_csv("Data/diverse_data_by_year.csv")
+
 
 # Define UI for application that draws a histogram
 ui <- fluidPage(

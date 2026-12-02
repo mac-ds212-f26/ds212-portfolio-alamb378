@@ -59,13 +59,15 @@ compound_lifts |>
 
 compound_lifts <- compound_lifts |> 
  mutate(Lift.Group = case_when(
-    str_detect(Exercise.Name, regex("RDL", ignore_case = TRUE))   ~ "RDL Group*",
-    str_detect(Exercise.Name, regex("Squat", ignore_case = TRUE)) ~ "Squat Group*",
-    str_detect(Exercise.Name, regex("Bench", ignore_case = TRUE)) ~ "Bench Group*",
-    str_detect(Exercise.Name, regex("Clean", ignore_case = TRUE)) ~ "Clean Group*",
-    str_detect(Exercise.Name, regex("Deadlift", ignore_case = TRUE)) ~ "Deadlift Group*",
-    TRUE ~ "Other*" # Default category if no pattern matches
-  ))
+    str_detect(Exercise.Name, regex("RDL", ignore_case = TRUE))   ~ "RDL",
+    str_detect(Exercise.Name, regex("Squat", ignore_case = TRUE)) ~ "Squat",
+    str_detect(Exercise.Name, regex("Bench", ignore_case = TRUE)) ~ "Bench",
+    str_detect(Exercise.Name, regex("Clean", ignore_case = TRUE)) ~ "Clean",
+    str_detect(Exercise.Name, regex("Deadlift", ignore_case = TRUE)) ~ "Deadlift",
+    TRUE ~ "Other" # Default category if no pattern matches
+  )) |> 
+  mutate(Lift.Group = fct_relevel(Lift.Group, "Deadlift", "Squat", "Bench", "Clean", "RDL", "Other")) 
+  
 
 
 
@@ -151,9 +153,100 @@ compound_lifts |>
 *Other: 2-DB Bentover Row, BB Alternating Reverse Lunge - Front Rack
 *RDL Group: BB RDL, BB RDL - Staggered Stance
 *Squat Group: HB Split Squat, BB 1/4 Squat from Pin, BB Back Squat - From Pins, BB Front Squat, Front Squat - Pins
-*BB = Barbell, *HB: Hex Bar")
+*BB = Barbell, *HB: Hex Bar", 
+color = "Max Out Day", 
+shape = "Max Out Day")
 
-#ggsave("final-pvj.png")
+ggsave("final-pvj.png")
 ```
 
+
+
+```{r fig.height=10, fig.width=8}
+
+
+compound_lifts |> 
+  pivot_longer(cols = starts_with("Result."), names_to = "Set", values_to = "Weight", names_prefix = "Result.") |> 
+  filter(Set <= 4, Set !=10) |> 
+  filter(Weight > 100) |> 
+  ggplot(aes(x=Weight, y = Set))+
+  geom_boxplot() +
+  facet_wrap(~fct_reorder(Lift.Group,Weight, .desc = T), ncol = 1, scale = "free_y")+
+  theme_minimal()+
+  theme(strip.text = element_text(hjust = 0, face = "bold", size = 14),
+        plot.title = element_text(hjust = 0, face = "bold", size = 16),
+        plot.caption = element_text(hjust = 0, size = 10, color = "darkgrey", margin = margin(t = 20)),
+        plot.subtitle = element_text(size = 14, margin = margin(b = 20)), axis.title = element_text(size = 14),
+        panel.grid.major.y = element_blank(),
+        panel.grid.minor.y = element_blank())+
+  labs(title = "Distabution of the Weight Lifted of Compound Lift Groups*, 
+by Sets Lifted in a Sesion from Oct 2025 to Oct 2026", subtitle = "There is a genral trend of weight increasing from set to set shown clearly in clean 
+and bench groups, while the trend is generally followed by the other groups", x = "Weight Lifted", y = "", caption = "By: Andrew Lamb, Created:11/2/26, Data: Personal Lifting Data, TeamBuildr 10/24/26
+*Lift Groups: Related lifts to the exercises")+
+  scale_x_continuous(labels = label_number(suffix = " lbs"))
+```
+
+```{r fig.height=10, fig.width=8}
+library(ggridges)
+library(scales)
+library(ggplot2)
+library(showtext)
+
+
+font_add("Times New Roman", regular = "C:/Windows/Fonts/times.ttf")
+showtext_auto()
+
+
+compound_lifts |> 
+  pivot_longer(
+    cols = starts_with("Result."), 
+    names_to = "Set", 
+    values_to = "Weight", 
+    names_prefix = "Result."
+  ) |> 
+  filter(Set <= 4, Set != 10) |> 
+  filter(Weight > 100) |> 
+  mutate(
+    Set = fct_rev(fct_inseq(as.factor(Set)))
+  ) |> 
+  ggplot(aes(
+    x = Weight, 
+    y = Set, 
+    fill = Set
+  )) +
+  geom_density_ridges(alpha = 0.55, scale = 1.1) +
+  facet_wrap(~fct_reorder(Lift.Group,Weight, .desc = T), ncol = 1, scale = "free_y")+
+  theme_minimal() +
+  theme(
+    strip.text = element_text(hjust = 0, face = "bold", size = 16),
+    text = element_text(family = "Times New Roman"),
+    legend.position = "bottom",
+    legend.justification = "left",
+    plot.title = element_text(hjust = 0, face = "bold", size = 25, lineheight = 0.65),
+    plot.caption = element_text(hjust = 0, size = 10, color = "darkgrey", margin = margin(t = 20)),
+    plot.subtitle = element_text(size = 14, margin = margin(b = 10)), 
+    axis.title = element_text(size = 14),
+    axis.text = element_text(size = 12),
+    axis.text.y = element_text(margin = margin(r = -5)),
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor.y = element_blank()
+  ) +
+  guides(fill = guide_legend(
+    label.position = "bottom",
+    title.position = "top"
+  ))+
+  labs(
+    title = "Distribution of the Weight Lifted of Compound Lift Groups*, Sets Lifted in a \nSession from Oct 2025 to Oct 2026", 
+    subtitle = "The Bench and Clean lift groups exhibit a positive shift in the weight distribution among the four sets while RDL and Squat lift groups 
+show no significant change in weight as the number of sets increase.", 
+    x = "Weight Lifted", 
+    y = "", 
+    fill = "Sets Lifted",
+    caption = "By: Andrew Lamb, Created: 11/23/26, Data: Personal Lifting Data, TeamBuildr 10/24/26 *Lift Groups: Related lifts to the exercises"
+  ) +
+  scale_x_continuous(labels = label_number(suffix = " lbs"), expand = c(0, 0))+
+  scale_fill_viridis_d()
+
+
+```
 
