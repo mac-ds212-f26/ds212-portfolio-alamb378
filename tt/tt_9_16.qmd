@@ -66,9 +66,6 @@ cafe |>
 
 
 ```{r}
-
-
-
 cafe <- cafe |> 
   mutate(city_country = paste(city, country), sep = "' ")
 
@@ -90,14 +87,20 @@ ggplot(data = cafe, aes(x=hourly_wage_gbp, y=price_gbp))+
   labs(
     title = "Comparison of the relationship between hourly wage of cafe workers and 
 the price a cappuccino in different locations.",
-    subtitle = "Positive corralation of hourly wage and price of a cappuccino
-which varries in strength by location.",
+    subtitle = "Cappuccino prices climb alongside hourly wages at varying rates by location,
+with exeptions in Copenhagen, Shenzhen, West Richland, and St. Moritz.",
     x = "Hourly Wage (Great British Pounds)", y = "Price of Cappuccino (Great British Pounds)", 
     caption = "By: Andrew Lamb, Created on: 9/28/2026, Data from: Cappaccino Index, Tidy Tuesday 9/16/26"
   )+
-  facet_wrap(~location, scales = "free_x")
+  facet_wrap(~location, scales = "free_x")+
+  theme_minimal()+
+  theme(
+    plot.title = element_text(face = "bold", size = 13),
+    plot.subtitle = element_text(size = 10, color = "gray30"),
+    plot.caption = element_text(size = 8, color = "gray50", hjust = 0),
+    plot.margin = margin(10, 10, 10, 10)
+  )
 
-ggsave("tt_9_16.png")
 ```
 > The graph shows a positive relationship between hourly wage and the price of a cappuccino across all three locations: urban, suburban, and rural. However, the strength of the relationship varies by location; the suburban location shows the weakest correlation, while the urban location shows the strongest. This disparity may be driven by pronounced outliers in the urban dataset that are skewing the relationship. 
 
